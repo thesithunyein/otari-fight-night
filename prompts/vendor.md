@@ -55,9 +55,10 @@ Riverside Lofts (rent) and Riverside Theater (entertainment) are different vendo
 Metro Transit (transport) and Metro Gas (utilities), and Desk Depot and Cable Depot (both office).
 Use this row's own vendor, never one from the examples.
 
-If the id is empty, the row is junk: reply [{"id": "", "drop": true}] and nothing else.
+Every row you get here is a real transaction with a real id. Never drop it and never leave the id
+empty: copy the id exactly as it is in the row.
 
-Otherwise reply with exactly one object with these three keys and nothing else:
+Reply with exactly one object with these three keys and nothing else:
 [{"id": "<same id>", "vendor": "Noodle House", "category": "dining"}]
 (with this row's own vendor and category).
 Do not include date, amount or note in your reply. Reply with only the JSON array.
