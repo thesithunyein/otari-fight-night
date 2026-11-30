@@ -1,0 +1,91 @@
+# Same team on qwen2.5:1.5b (about 1 GB instead of 1.93 GB): roughly twice as fast on a CPU
+# and twice the net repair per GB if accuracy holds. Run with: TEAM=teams/lite.yml
+# locked-columns: three jobs, each allowed to touch only its own columns.
+#
+#   format   one row per request. Fixes date, amount and note, and moves a number
+#            that landed in the category column back into amount. Replies with
+#            id, date, amount, note only, so it cannot break vendor or category.
+#   vendor   one row per request. Maps the vendor to one of the 31 known names and
+#            sets category from that vendor. Replies with id, vendor, category only.
+#   bucket   routes the cleaned rows by category, so both copies of a duplicated id
+#            land in the same small group (8 groups of about 6 rows).
+#   dedup_*  one request per group. Replies with ids only and marks every copy of a
+#            repeated id (and any row with an empty id) "drop": true. The referee
+#            keeps one copy and removes the rest.
+#
+# Why replies carry only some keys: the referee applies only the keys a model sends
+# back, so a stage that never sends "date" can never break a date. That is a column
+# lock without paying for a vote stage, and the shorter replies are faster on a CPU.
+name: locked-columns-lite
+stages:
+  - name: format
+    type: map
+    model: qwen2.5:1.5b
+    batch: 1
+    prompt: ../prompts/format.md
+
+  - name: vendor
+    type: map
+    model: qwen2.5:1.5b
+    batch: 1
+    prompt: ../prompts/vendor.md
+
+  - name: bucket
+    type: route
+    by: category
+    to:
+      groceries: dedup_groceries
+      dining: dedup_dining
+      transport: dedup_transport
+      utilities: dedup_utilities
+      rent: dedup_rent
+      entertainment: dedup_entertainment
+      health: dedup_health
+      office: dedup_office
+      "*": dedup_rest
+
+  - name: dedup_groceries
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_dining
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_transport
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_utilities
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_rent
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_entertainment
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_health
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_office
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
+  - name: dedup_rest
+    type: map
+    model: qwen2.5:1.5b
+    batch: 30
+    prompt: ../prompts/dedup.md
