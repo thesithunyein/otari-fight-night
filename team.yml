@@ -1,26 +1,21 @@
-# locked-columns-v2: column-locked pipeline with early junk routing and split vendor/category.
+# locked-columns: three jobs, each allowed to touch only its own columns.
 #
-#   route_junk   splits empty-id junk rows to drop_junk (1 request) and real rows to format.
-#   format       one row per request. Fixes date, amount, note only.
-#   vendor       one row per request. Fixes vendor only (31 known names).
-#   category     batch of 15. Sets category strictly from the cleaned vendor name.
-#   bucket       routes cleaned rows by category so duplicate ids land together.
-#   dedup_*      one request per bucket. Marks repeated ids with "drop": true.
-name: locked-columns-v2
+#   format   one row per request. Fixes date, amount and note, and moves a number
+#            that landed in the category column back into amount. Replies with
+#            id, date, amount, note only, so it cannot break vendor or category.
+#   vendor   one row per request. Maps the vendor to one of the 31 known names and
+#            sets category from that vendor. Replies with id, vendor, category only.
+#   bucket   routes the cleaned rows by category, so both copies of a duplicated id
+#            land in the same small group (8 groups of about 6 rows).
+#   dedup_*  one request per group. Replies with ids only and marks every copy of a
+#            repeated id (and any row with an empty id) "drop": true. The referee
+#            keeps one copy and removes the rest.
+#
+# Why replies carry only some keys: the referee applies only the keys a model sends
+# back, so a stage that never sends "date" can never break a date. That is a column
+# lock without paying for a vote stage, and the shorter replies are faster on a CPU.
+name: locked-columns
 stages:
-  - name: route_junk
-    type: route
-    by: id
-    to:
-      "": drop_junk
-      "*": format
-
-  - name: drop_junk
-    type: map
-    model: qwen2.5:3b
-    batch: 30
-    prompt: prompts/drop_junk.md
-
   - name: format
     type: map
     model: qwen2.5:3b
@@ -32,12 +27,6 @@ stages:
     model: qwen2.5:3b
     batch: 1
     prompt: prompts/vendor.md
-
-  - name: category
-    type: map
-    model: qwen2.5:3b
-    batch: 15
-    prompt: prompts/category.md
 
   - name: bucket
     type: route

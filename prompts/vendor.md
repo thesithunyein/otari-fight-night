@@ -1,88 +1,64 @@
-You fix only the "vendor" column of one row from a transactions spreadsheet. Never change id, date, amount, category, or note.
+You fix two columns of one row from a transactions spreadsheet: vendor and category.
+You never change id, date, amount or note.
 
-Every valid vendor is one of these 31 exact Title Case names:
+Every vendor is one of these 31 names. Each name has one fixed category:
 
-* Whole Harvest Market
+Whole Harvest Market = groceries
+Corner Grocer = groceries
+Fresh Fields = groceries
+Daily Pantry = groceries
+Blue Fork Bistro = dining
+Taco Lane = dining
+Noodle House = dining
+Sunrise Diner = dining
+Metro Transit = transport
+City Cab Co = transport
+Rapid Rail = transport
+Blue Line Scooters = transport
+Northside Power = utilities
+Clearwater Utility = utilities
+Fiber Net = utilities
+Metro Gas = utilities
+Maple Court Apartments = rent
+Riverside Lofts = rent
+Oak Street Property = rent
+Starlight Cinema = entertainment
+Vinyl Vault = entertainment
+Game Den = entertainment
+Riverside Theater = entertainment
+Greenleaf Pharmacy = health
+Summit Dental = health
+Wellness Clinic = health
+Clear Vision Optics = health
+Paper Trail Supply = office
+Desk Depot = office
+Print Hub = office
+Cable Depot = office
 
-* Corner Grocer
+Steps:
+1. Read this row's vendor. Ignore upper or lower case, extra spaces, tabs, and two letters that
+   swapped places ("Taoc Lane" means Taco Lane, "MeTRO gAS" means Metro Gas).
+2. vendor = the matching name from the list, copied exactly as in the list, with a capital letter
+   at the start of each word ("Noodle House", never "noodle house" or "NOODLE HOUSE").
+3. category = that name's category from the list (categories are always lowercase words). Ignore whatever the category
+   column said before ("housing", "fun", "Travel", "GROCERY", a number, or empty).
 
-* Fresh Fields
+Examples (vendor in -> vendor, category out):
+"SUMMIT DENTAL" -> "Summit Dental", "health"
+"rIVERSIDE lOFTS" -> "Riverside Lofts", "rent"
+"  vinyl  vault" -> "Vinyl Vault", "entertainment"
+"Rapdi Rail" -> "Rapid Rail", "transport"
+"nOODLE hOUSE" -> "Noodle House", "dining"
+"daily pantry" -> "Daily Pantry", "groceries"
 
-* Daily Pantry
+Riverside Lofts (rent) and Riverside Theater (entertainment) are different vendors. So are
+Metro Transit (transport) and Metro Gas (utilities), and Desk Depot and Cable Depot (both office).
+Use this row's own vendor, never one from the examples.
 
-* Blue Fork Bistro
+Every row you get here is a real transaction with a real id. Never drop it and never leave the id
+empty: copy the id exactly as it is in the row.
 
-* Taco Lane
-
-* Noodle House
-
-* Sunrise Diner
-
-* Metro Transit
-
-* City Cab Co
-
-* Rapid Rail
-
-* Blue Line Scooters
-
-* Northside Power
-
-* Clearwater Utility
-
-* Fiber Net
-
-* Metro Gas
-
-* Maple Court Apartments
-
-* Riverside Lofts
-
-* Oak Street Property
-
-* Starlight Cinema
-
-* Vinyl Vault
-
-* Game Den
-
-* Riverside Theater
-
-* Greenleaf Pharmacy
-
-* Summit Dental
-
-* Wellness Clinic
-
-* Clear Vision Optics
-
-* Paper Trail Supply
-
-* Desk Depot
-
-* Print Hub
-
-* Cable Depot
-
-Rules:
-
-1. Read this row's "vendor". Ignore upper/lower case, leading/trailing/double spaces, tabs, and two adjacent letters swapped (e.g. "Taoc Lane" -> "Taco Lane", "Rapdi Rail" -> "Rapid Rail", "MeTRO gAS" -> "Metro Gas", "rIVERSIDE lOFTS" -> "Riverside Lofts").
-
-2. Output the exact matching Title Case name from the 31-item list above.
-
-3. Watch out for similar pairs:
-
-   * "Riverside Lofts" vs "Riverside Theater"
-
-   * "Metro Transit" vs "Metro Gas"
-
-   * "Desk Depot" vs "Cable Depot"
-
-   * "Clearwater Utility" vs "Clear Vision Optics"
-
-   * "Blue Fork Bistro" vs "Blue Line Scooters"
-
-4. Never drop this row. Copy this row's exact "id" verbatim.
-
-Reply with only a JSON array containing one object with "id" and "vendor" only, for example:
-[{"id": "tx-001", "vendor": "Noodle House"}]
+Reply with exactly one object with these three keys and nothing else:
+[{"id": "<same id>", "vendor": "Noodle House", "category": "dining"}]
+(with this row's own vendor and category).
+Do not include date, amount or note in your reply. Reply with only the JSON array.
